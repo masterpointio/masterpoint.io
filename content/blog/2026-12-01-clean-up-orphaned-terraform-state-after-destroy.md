@@ -6,8 +6,8 @@ author: Yangci Ou
 slug: clean-up-orphaned-terraform-state-after-destroy
 date: 2026-12-01
 # date_modified: 2026-xx-xx Be sure to use this if you've updated the post as this helps with SEO and index freshness
-description: "Terraform destroy leaves state in your S3 backend. When you retire a root module or workspace, clean up its empty state and decide what to retain from its version history."
-metaDescription: "Terraform destroy leaves state in your S3 backend. When you retire a root module or workspace, clean up its empty state and decide what to retain from its version history."
+description: "Terraform destroy leaves state behind in your state backend. When you retire a root module or workspace, clean up its empty state and decide what to retain from its version history."
+metaDescription: "Terraform destroy leaves state behind in your state backend. When you retire a root module or workspace, clean up its empty state and decide what to retain from its version history."
 tags:
   [
     "terraform",
