@@ -1,10 +1,10 @@
 ---
 visible: true
 draft: false
-title: "Terraform Destroy Doesn’t Delete Your State File"
+title: "Terraform Destroy Doesn't Delete Your State File - Clean Up Orphaned State in Remote Backend (e.g. AWS S3)"
 author: Yangci Ou
 slug: clean-up-orphaned-terraform-state-after-destroy
-date: 2026-11-17
+date: 2026-12-01
 # date_modified: 2026-xx-xx Be sure to use this if you've updated the post as this helps with SEO and index freshness
 description: "Terraform destroy leaves state in your S3 backend. When you retire a root module or workspace, clean up its empty state and decide what to retain from its version history."
 metaDescription: "Terraform destroy leaves state in your S3 backend. When you retire a root module or workspace, clean up its empty state and decide what to retain from its version history."
@@ -21,28 +21,35 @@ tags:
     "infrastructure-as-code",
   ]
 image: /img/updates/clean-up-orphaned-terraform-state-after-destroy/banner.png
-preview_image: /img/updates/clean-up-orphaned-terraform-state-after-destroy/banner.png
-preview_image_contain: true
 hide_hero: true
 callout: <p>👋 <b>If you're ready to take your infrastructure to the next level, we're here to help. We love to work together with engineering teams to help them build well-documented, scalable, automated IaC that make their jobs easier. <a href='https://masterpoint.io/contact/'>Get in touch!</a></b></p>
 ---
 
-Decommissioning a Terraform or OpenTofu (TF) root module or workspace usually means running `destroy` and removing its directory and code. The resources are gone, and the PR is ready to merge. But the state object is still in the backend.
+Decommissioning a Terraform or OpenTofu (TF) root module or workspace usually means running `destroy` and removing its directory and code. The resources are gone, and the PR is ready to merge. But the state object is still in the backend, such as AWS S3.
 
-After a successful `destroy`, that object contains an empty resources list. In a versioned S3 bucket, earlier copies can still contain the full pre-destroy state. Removing the directory or CI stack doesn’t clean up those copies unless you have a separate cleanup step.
+After `destroy`, that object contains an empty resources list, and in a versioned bucket, earlier copies still hold the full pre-destroy state. Removing the directory or stack doesn't clean any of it up.
 
-This is easy to overlook when multiple root modules and workspaces share a backend bucket. State cleanup should be part of retiring the module or workspace.
+This is easy to overlook when multiple root modules and workspaces share a backend bucket, so decommission the orphaned state file as part of retiring a root module or workspace.
+
+## How Root Modules Become State Objects
+
+At Masterpoint, we recommend using a centralized Terraform state backend, and we generate the S3 prefix from the root module's directory name and use named workspaces for instances such as `dev` and `prod`. Here's what some TF state files might look like in one bucket:
+
+```text
+s3://company-tfstate/network/dev/terraform.tfstate
+s3://company-tfstate/network/stage/terraform.tfstate
+s3://company-tfstate/network/prod/terraform.tfstate
+s3://company-tfstate/demo-service/prod/terraform.tfstate
+```
+
+A single root module managing most of a platform has just one state object instead. We call that a [Terralith](https://masterpoint.io/blog/terralith-monolithic-terraform-architecture/), and we recommend smaller, scoped root modules: each gets an independent lifecycle, including when it's retired.
 
 ## What `destroy` leaves behind
-
-At Masterpoint, we generate the S3 prefix from the root module’s directory name and use named workspaces for instances such as dev and prod. That comes from our backend configuration. TF doesn’t infer the S3 path from a directory name on its own.
-
-Smaller root modules give components independent lifecycles, including when they’re retired. That’s one reason we recommend them over a [Terralith: a monolithic Terraform architecture](https://masterpoint.io/blog/terralith-monolithic-terraform-architecture/).
 
 Using a test root module with a simple `random_pet` resource, here’s the apply-and-destroy lifecycle with the bucket listed after each step. This minimal example stores `terraform.tfstate` at the bucket root. Output is abbreviated from the original test.
 
 <!-- prettier-ignore -->
-````text {copy=true collapse=false}
+````console {hl_lines=[1,5,8,12]}
 $ tofu apply -auto-approve
 random_pet.this: Creation complete after 0s [id=outgoing-iguana]
 Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
@@ -61,7 +68,7 @@ YYYY-MM-DD 00:38:07        152 terraform.tfstate
 The object did not go away after `destroy`. It shrank. Here’s the remaining state, with the version and lineage abbreviated:
 
 <!-- prettier-ignore -->
-````text {copy=true collapse=false}
+````json
 {
   "version": 4,
   "terraform_version": "<version>",
@@ -82,7 +89,7 @@ In practice, it’s easy to skip `workspace delete` and go straight from `destro
 When I recreated `demo-service`, our backend configuration pointed TF back to the old prefix. Creating the `testing` workspace failed:
 
 <!-- prettier-ignore -->
-````text {copy=true collapse=false}
+````console {hl_lines=[1]}
 $ tofu workspace new testing
 Error: Workspace "testing" already exists
 ````
@@ -94,7 +101,7 @@ Picture someone browsing the TF backend a few months later. They see a state fil
 Now the part that matters more than the 152 bytes. Listing the object versions in the minimal test’s bucket still showed the full pre-destroy state. Here’s an abbreviated excerpt, with timestamps replaced by placeholders:
 
 <!-- prettier-ignore -->
-````text {copy=true collapse=false}
+````console {hl_lines=[1]}
 $ aws s3api list-object-versions --bucket $BUCKET --output table
 +----------+----------------------------+-----------------------------+-------+
 | IsLatest |            Key             |        LastModified         | Size  |
@@ -118,7 +125,7 @@ That’s why we recommend removing the empty state file when its root module or 
 
    <!-- markdownlint-disable MD014 -->
    <!-- prettier-ignore -->
-   ````text {copy=true collapse=false}
+   ````text
    $ tofu workspace select default
    $ tofu workspace delete testing
    ````
