@@ -116,7 +116,7 @@ $ aws s3api list-object-versions --bucket $BUCKET --output table
 The 474-byte version is the full pre-destroy state, still retrievable using its version ID. For a `random_pet` that’s harmless. For a root module that manages a secret like an IAM access key, a noncurrent version can contain sensitive attributes TF stored in state.
 
 > [!WARNING] Deleting the state file doesn’t delete its history
-> In a versioned S3 bucket, deleting `terraform.tfstate` only adds a **delete marker**. Every earlier version is still there, often with **secrets in plaintext**: passwords, private keys, access keys. To actually remove them, **permanently delete the noncurrent versions** by version ID, or set an **S3 lifecycle rule that expires noncurrent versions**.
+> In a versioned S3 bucket, deleting `terraform.tfstate` only adds a **delete marker**. Every earlier version is still there, often with **secrets in plaintext**: passwords, private keys, access keys. To actually remove them, **permanently delete the noncurrent versions** by version ID, or set an **S3 lifecycle rule that expires noncurrent versions**, scoped to the retired module’s prefix so other modules keep their history.
 
 We recommend enabling versioning on a state bucket. If a write corrupts the state or someone accidentally overwrites it, an earlier version gives you a copy to recover from. When you retire the module, decide whether you still need that history.
 
