@@ -111,10 +111,6 @@ callout: <p>👋 <b>If you're ready to take your infrastructure to the next leve
 - **Always** open code blocks in blog posts with the copy/collapse attributes, e.g. ` ````markdown {copy=true collapse=true} ` (swap `markdown` for the block's language), and close them with four backticks. `layouts/_default/_markup/render-codeblock.html` turns `copy=true` into a Copy button and `collapse=true` into a collapsed block with a "Show more" toggle.
 - Use four backticks rather than three so the block can contain triple-backtick fences of its own (common in prompts, skills, and READMEs).
 
-### Highlighted Callouts
-
-- To make one key point impossible to miss when skimming, use a GitHub-style alert: `> [!WARNING] Custom title` followed by `> body text` lines. Types: `NOTE`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION`. `layouts/_default/_markup/render-blockquote.html` renders it as a tinted `.mp-alert` card (styles in `assets/css/custom.scss`); plain blockquotes are unaffected. Use sparingly, at most one or two per post.
-
 ### Custom Shortcodes
 
 - `{{< button link="/path" text="CTA Text" >}}` - Call-to-action buttons
