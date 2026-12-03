@@ -2479,6 +2479,75 @@ footer {
       }
     }
 
+    // GitHub-style alerts (`> [!WARNING] Title`), rendered by
+    // layouts/_default/_markup/render-blockquote.html. Tinted card with a
+    // thick left rule and an icon, so the key warning stands out when skimming.
+    .mp-alert {
+      --mp-alert-accent: #{$highlight};
+      --mp-alert-bg: #eaf7f7;
+      margin: 2rem 0;
+      padding: 1.25rem 1.5rem 1.25rem 1.35rem;
+      background: var(--mp-alert-bg);
+      border-left: 6px solid var(--mp-alert-accent);
+      border-radius: 0 8px 8px 0;
+      color: $default;
+
+      @media (max-width: 575px) {
+        padding: 1rem 1rem 1rem 0.95rem;
+        border-left-width: 5px;
+      }
+
+      &--warning,
+      &--caution {
+        --mp-alert-accent: #d97706;
+        --mp-alert-bg: #fff6e5;
+      }
+
+      &--important {
+        --mp-alert-accent: #a3519a;
+        --mp-alert-bg: #f9eef7;
+      }
+
+      p {
+        margin-bottom: 0.75rem;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+
+      .mp-alert__title {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin-bottom: 0.6rem;
+        font-weight: 700;
+        font-size: 1.1rem;
+        line-height: 1.35;
+        color: $pine;
+      }
+
+      .mp-alert__icon {
+        flex: none;
+        width: 1.35rem;
+        height: 1.35rem;
+        background: var(--mp-alert-accent);
+        // Info "i" in a circle; warning types swap in a triangle below.
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z'/%3E%3C/svg%3E")
+          center / contain no-repeat;
+      }
+
+      &--warning .mp-alert__icon,
+      &--caution .mp-alert__icon,
+      &--important .mp-alert__icon {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 1 21h22L12 2Zm1 16h-2v-2h2v2Zm0-4h-2v-5h2v5Z'/%3E%3C/svg%3E");
+      }
+
+      code {
+        background: rgba(255, 255, 255, 0.7);
+      }
+    }
+
     #callout {
       padding: 24px;
       border-radius: 3px;
