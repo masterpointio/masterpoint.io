@@ -137,48 +137,8 @@ That’s why we recommend removing the empty state file when its root module or 
 
    The same commands work with `terraform` in place of `tofu`. If `workspace delete` refuses because it still tracks resources, those resources need attention before the state goes away. Using `-force` would leave TF unable to manage them. The default workspace can’t be deleted this way, so retiring that configuration requires handling its exact S3 state key separately.
 
-2. Delete the old versions, or set them to expire. In a versioned bucket, an ordinary object deletion adds a delete marker, so the earlier versions are still there. If you no longer need that history for recovery or retention, there are two ways to remove it. Either way, scope it to the retired state’s exact key or prefix. In a shared bucket, the other modules’ state needs to stay where it is.
+2. Decide what to do with the old versions. In a versioned bucket, an ordinary object deletion adds a delete marker, so the earlier versions are still there. If you no longer need that history for recovery or retention, you can list the versions for the retired state’s exact key with `aws s3api list-object-versions` and permanently delete each one by passing its version ID to `aws s3api delete-object`. Alternatively, a lifecycle rule with `NoncurrentVersionExpiration`, filtered to the retired module’s prefix, removes them after the number of days you choose. Once they’re gone, remove the rule too, or it will keep expiring history if that prefix is ever reused. In a shared bucket, the other modules’ state needs to stay where it is.
 
-   **Delete them now.** Deleting an object _with its version ID_ removes that version permanently. This lists every version and delete marker under the retired state’s key, including the `.tflock` lock file if you use S3 native locking, and deletes each one:
-
-   <!-- prettier-ignore -->
-   ````bash {copy=true}
-   BUCKET=company-tfstate
-   KEY=demo-service/testing/terraform.tfstate
-
-   aws s3api list-object-versions --bucket "$BUCKET" --prefix "$KEY" \
-     --query '[Versions, DeleteMarkers][] | [].[Key, VersionId]' --output text |
-   while read -r key version; do
-     aws s3api delete-object --bucket "$BUCKET" --key "$key" --version-id "$version"
-   done
-   ````
-
-   **Or let a lifecycle rule expire them.** Once the current state object is deleted, every remaining version is noncurrent, and a lifecycle rule scoped to the retired prefix removes them in the background. If the state bucket is managed in TF, add the rule there, alongside the bucket’s existing rules:
-
-   <!-- prettier-ignore -->
-   ````hcl {copy=true}
-   rule {
-     id     = "expire-retired-demo-service"
-     status = "Enabled"
-
-     filter {
-       prefix = "demo-service/" # trailing slash so demo-service-v2/ isn't matched
-     }
-
-     noncurrent_version_expiration {
-       noncurrent_days = 1
-     }
-
-     expiration {
-       expired_object_delete_marker = true
-     }
-   }
-   ````
-
-   A bucket has one lifecycle configuration, so applying `aws s3api put-bucket-lifecycle-configuration` with only this rule would replace every other rule on the bucket. S3 applies lifecycle rules asynchronously, so expect the versions to disappear over the following days rather than right away.
-
-   **Then remove the rule.** Once the versions are gone, delete the rule in a follow-up change, as part of finishing the decommission. Left in place, it keeps applying to that prefix: if someone later reuses the `demo-service` name, its new state history would quietly expire after a day.
-
-3. Check what’s left. The retired named workspace should no longer appear in the workspace list. In S3, the current state should be gone, along with any historical versions you chose to remove: `aws s3api list-object-versions --bucket "$BUCKET" --prefix "$KEY"` should return no versions or delete markers. If you’re keeping the history, a note in the decommissioning PR tells the next engineer why it’s still there.
+3. Check what’s left. The retired named workspace should no longer appear in the workspace list. In S3, the current state should be gone, along with any historical versions you chose to remove. If you’re keeping the history, a note in the decommissioning PR tells the next engineer why it’s still there.
 
 Cleaning it up in the same change saves the next engineer from having to piece that together.
