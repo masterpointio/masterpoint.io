@@ -117,8 +117,8 @@ The 474-byte version is the full pre-destroy state, still retrievable using its 
 
 > [!WARNING] Deleting the state file doesn’t delete its history
 > In a versioned S3 bucket, deleting `terraform.tfstate` only adds a **delete marker**. Every earlier version is still there, and those versions can contain **sensitive data in plaintext**: passwords, private keys, access keys.
-
-Versioning is worth that tradeoff, so we still recommend enabling it on every state bucket. If a write corrupts the state or someone accidentally overwrites it, an earlier version gives you a copy to recover from. Once the module is retired, decide whether you still need that history.
+>
+> Versioning is worth that tradeoff, so we still recommend enabling it on every state bucket. If a write corrupts the state or someone accidentally overwrites it, an earlier version gives you a copy to recover from. Once the module is decommissioned, decide whether you still need that history, and clean it up if you don’t.
 
 ## Clean up state when you retire the module
 
