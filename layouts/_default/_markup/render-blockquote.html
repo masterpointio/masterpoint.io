@@ -1,0 +1,14 @@
+{{- /* Renders GitHub-style alerts (> [!WARNING] Title) as .mp-alert boxes. */
+-}} {{- /* Styles are in assets/css/custom.scss. Plain blockquotes are
+unchanged. */ -}} {{- if eq .Type "alert" -}} {{- $type := lower .AlertType -}}
+{{- $title := .AlertTitle | default (title $type) -}}
+<div class="mp-alert mp-alert--{{ $type }}" role="note">
+  <p class="mp-alert__title">
+    <span class="mp-alert__icon" aria-hidden="true"></span>
+    {{ $title | safeHTML }}
+  </p>
+  {{ .Text }}
+</div>
+{{- else -}}
+<blockquote>{{ .Text }}</blockquote>
+{{- end -}}
