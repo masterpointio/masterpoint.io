@@ -1,0 +1,27 @@
+{{- /*
+  Blockquote Render Hook
+  Renders GitHub-style alerts as highlighted callout boxes, for the one point
+  in a post a skimming reader must not miss:
+
+    > [!WARNING] Optional custom title
+    > Body text, with **Markdown** and `code`.
+
+  Types: NOTE, TIP, IMPORTANT, WARNING, CAUTION. Without a custom title the
+  type name is the title. Styles live in assets/css/custom.scss (.mp-alert).
+  Ordinary blockquotes render exactly as before.
+*/ -}}
+{{- if eq .Type "alert" -}}
+  {{- $type := lower .AlertType -}}
+  {{- $title := .AlertTitle | default (title $type) -}}
+  <div class="mp-alert mp-alert--{{ $type }}" role="note">
+    <p class="mp-alert__title">
+      <span class="mp-alert__icon" aria-hidden="true"></span>
+      {{ $title | safeHTML }}
+    </p>
+    {{ .Text }}
+  </div>
+{{- else -}}
+  <blockquote{{ range $k, $v := .Attributes }} {{ $k }}="{{ $v }}"{{ end }}>
+    {{ .Text }}
+  </blockquote>
+{{- end -}}
