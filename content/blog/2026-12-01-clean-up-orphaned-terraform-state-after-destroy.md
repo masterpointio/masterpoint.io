@@ -118,7 +118,7 @@ The 474-byte version is the full pre-destroy state, still retrievable using its 
 > [!WARNING] Deleting the state file doesn’t delete its history
 > In a <u>versioned S3 bucket</u> (or the equivalent in Azure / Google Cloud), deleting `terraform.tfstate` only adds a **delete marker**. Every earlier version is still there, and those versions can contain **sensitive data in plaintext**: passwords, private keys, access keys.
 >
-> Versioning is worth that tradeoff, so we still recommend enabling it on every state bucket. If a write corrupts the state or someone accidentally overwrites it, an earlier version gives you a copy to recover from. Once the module is decommissioned, decide whether you still need that history. If you don’t, list the versions for the retired state’s exact key and permanently delete the intended version IDs, or expire them with a lifecycle policy.
+> Versioning is worth that tradeoff, so we still recommend enabling it on every state bucket. If a write corrupts the state or someone accidentally overwrites it, an earlier version gives you a copy to recover from. Once the module is decommissioned, decide whether you still need that history, and clean it up if you don’t.
 
 ## Clean up state when you retire the module
 
@@ -137,7 +137,7 @@ That’s why we recommend removing the empty state file when its root module or 
 
    The same commands work with `terraform` in place of `tofu`. If `workspace delete` refuses because it still tracks resources, those resources need attention before the state goes away. Using `-force` would leave TF unable to manage them. The default workspace can’t be deleted this way, so retiring that configuration requires handling its exact S3 state key separately.
 
-2. Decide what to do with the old versions. In a versioned bucket, an ordinary object deletion adds a delete marker, so the earlier versions are still there. If you no longer need that history for recovery or retention, you can list the versions for the retired state’s exact key and permanently delete the intended version IDs. In a shared bucket, the other modules’ state needs to stay where it is.
+2. Decide what to do with the old versions. In a versioned bucket, an ordinary object deletion adds a delete marker, so the earlier versions are still there. If you no longer need that history for recovery or retention, you can list the versions for the retired state’s exact key and permanently delete the intended version IDs, or expire them with a lifecycle policy.
 
 3. Check what’s left. The retired named workspace should no longer appear in the workspace list. In S3, the current state should be gone, along with any historical versions you chose to remove. If you’re keeping the history, a note in the decommissioning PR tells the next engineer why it’s still there.
 
