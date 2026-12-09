@@ -39,11 +39,7 @@ Here's the tl;dr version. All of it comes from [HashiCorp's security bulletin](h
 
 There's a lot we don't know yet. HashiCorp has not said how the attacker got in, what they were able to access, or whether the CI incident and the Terraform Cloud access are connected. They've said they'll notify any customer whose data is impacted. They've also said that self-managed and on-premises products are not impacted, and that includes self-hosted Terraform.
 
-<!-- markdownlint-disable MD059 -->
-
-Aikido has been covering this as well ([here](https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk) and [here](https://www.aikido.dev/blog/hcp-terraform-unauthorized-access)).
-
-<!-- markdownlint-enable MD059 -->
+Aikido has been covering this as well, first on [the CI compromise with HashiCorp's release keys being stolen](https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk) and then on [HashiCorp suspending HCP Terraform after finding unauthorized access](https://www.aikido.dev/blog/hcp-terraform-unauthorized-access).
 
 ## What this could mean if you're on Terraform Cloud
 
