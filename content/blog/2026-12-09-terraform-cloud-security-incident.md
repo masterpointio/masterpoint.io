@@ -101,7 +101,7 @@ My suggestions for what to do today:
 2. **Check your cloud audit logs.** Have an agent look through CloudTrail (or the Azure / GCP equivalents) for activity from those roles and keys. Go back to December 4th at a minimum and further if you can.
 3. **Rotate every secret stored as a workspace variable.** You can't log in to list them, so build the list from your code and from the systems those secrets belong to.
 4. **If you store state in TFC, rotate the secrets that live in state.** Database passwords, API keys, generated private keys, tokens. Assume that your state is readable.
-5. **Follow HashiCorp's own guidance on dependencies.** Make sure `.terraform.lock.hcl` is committed in every root module and hold provider and tool upgrades for now. Don't run `init -upgrade` without thinking about what it will pull in.
+5. **Follow HashiCorp's own guidance on dependencies.** Make sure [`.terraform.lock.hcl` is committed](https://masterpoint.io/blog/ultimate-terraform-versioning-guide/#using-terraform-lock-files) in every root module and hold provider and tool upgrades for now. Don't run `init -upgrade` without thinking about what it will pull in.
 6. **Decide how you'd make an urgent change while Terraform Cloud is down.** If the answer is "we can't", then be sure to keep reading.
 
 ## How to protect yourself long term
@@ -116,7 +116,7 @@ My teammate Yang wrote up [why we use cloud object storage for state](https://ma
 
 ### 2. Encrypt your state with keys you own
 
-A locked down bucket should be your table stakes, and you need to think of security in depth as critical. OpenTofu has state encryption built in. It encrypts your state before it ever gets written to the backend, using a key that you own (a key in AWS KMS for example). If somebody walks off with an encrypted state file, they can't do anything with it unless they also have access to your key.
+A locked down bucket should be your table stakes, and you need to think of security in depth as critical. [OpenTofu has state encryption built in](https://opentofu.org/docs/language/state/encryption/). It encrypts your state before it ever gets written to the backend, using a key that you own (a key in AWS KMS for example). If somebody walks off with an encrypted state file, they can't do anything with it unless they also have access to your key.
 
 Terraform doesn't have this feature today, and it's one of the bigger reasons why I'd suggest migrating to OpenTofu. We wrote about [why and how we made that switch](https://masterpoint.io/blog/opentofu-early-adopters/) a while back. At Masterpoint we've always offered state encryption to our clients, but we're now making it our default, must-do standard for every client we work with. I'd suggest you do the same for every state file you have.
 
@@ -126,7 +126,7 @@ Terraform Cloud, Spacelift, and the rest of the platforms in this space all offe
 
 Instead, put your secrets in a system that's built for them. Personally, I trust AWS's secret storage a lot more than I trust any SaaS platform's, so AWS Secrets Manager or SSM Parameter Store is a reasonable home if you're on AWS. A dedicated tool that lives and breathes security like [Infisical](https://infisical.com/) is another good option. Then give your IaC platform a short-lived identity and let each run fetch what it needs when it needs it.
 
-One caveat: a secret that your IaC reads can still end up in state. That's one more reason to do #2.
+One caveat: a secret that your IaC reads can still [end up in state](https://opentofu.org/docs/language/state/sensitive-data/). That's one more reason to do #2. Where your providers support them, OpenTofu's [ephemeral resources and write-only attributes](https://opentofu.org/docs/language/ephemerality/) keep a secret out of state altogether.
 
 ### 4. Be able to revoke third-party access fast
 
