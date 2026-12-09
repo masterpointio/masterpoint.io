@@ -25,8 +25,8 @@ I want to say up front that this post is not intended as me picking on HashiCorp
 
 This post has two audiences:
 
-- If you're on Terraform Cloud today, jump to "What to do right now if you're on Terraform Cloud".
-- If you run infrastructure as code on any platform, read "How to protect yourself long term". I believe these are action items everyone should prioritize in the coming weeks.
+- If you're on Terraform Cloud today, jump to "[What to do right now if you're on Terraform Cloud](#what-to-do-right-now-if-youre-on-terraform-cloud)".
+- If you run infrastructure as code on any platform, read "[How to protect yourself long term](#how-to-protect-yourself-long-term)". I believe these are action items everyone should prioritize in the coming weeks.
 
 ## What happened
 
