@@ -9,7 +9,7 @@ description: "HashiCorp suspended HCP Terraform after unauthorized access. What 
 tags: ["terraform", "opentofu", "security", "infrastructure-as-code"]
 image: /img/updates/terraform-cloud-security-incident/banner.png
 image_alt: "Terraform Cloud Incident: What to Do Now and Long Term. Masterpoint title graphic."
-preview_image: /img/updates/terraform-cloud-security-incident/banner.png
+preview_image: /img/updates/terraform-cloud-security-incident/card-960x960.png
 preview_image_contain: true
 og_img: /img/updates/terraform-cloud-security-incident/og-1200x630.png
 hide_hero: true # keep `image` for search metadata, but not as a banner on the post
