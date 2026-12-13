@@ -5,6 +5,7 @@ title: "The Terraform Cloud Security Incident: What to Do Today and How to Prote
 author: Matt Gowie
 slug: terraform-cloud-security-incident
 date: 2026-12-09
+date_modified: 2026-12-12
 description: "HashiCorp suspended HCP Terraform after unauthorized access. What Terraform Cloud users should do today, and how to protect state, secrets, and access long term."
 tags: ["terraform", "opentofu", "security", "infrastructure-as-code"]
 image: /img/updates/terraform-cloud-security-incident/banner.png
@@ -15,7 +16,7 @@ og_img: /img/updates/terraform-cloud-security-incident/og-1200x630.png
 hide_hero: true # keep `image` for search metadata, but not as a banner on the post
 ---
 
-_Last updated December 9th, 2026. I'll update this post as HashiCorp shares more._
+_Last updated December 11th, 2026. I'll update this post as HashiCorp shares more._
 
 **On December 9th, HashiCorp reported unauthorized access within HCP Terraform (formerly Terraform Cloud) and suspended the service to contain it. If you're a Terraform Cloud customer, you can't run a plan or an apply right now, and I think you have some urgent work to do today.**
 
@@ -36,14 +37,15 @@ Here's the tl;dr version. All of it comes from [HashiCorp's security bulletin](h
 - **December 7th:** HashiCorp published the bulletin (HCSEC-2026-64) and restricted new software releases.
 - **December 8th:** HashiCorp said they had not found evidence that published releases were compromised, and that the investigation into their release signing key did not find evidence that the key was compromised or exfiltrated. They recommended pinning dependencies with lock files and holding off on automated upgrades of Terraform, providers, and other HashiCorp software.
 - **December 9th:** HashiCorp reported unauthorized access within the HCP Terraform environment and suspended the service to contain it. Their status page shows a full outage with no ETA.
+- **December 11th:** HashiCorp said a small subset of customers have been impacted and that they've notified those customers directly. HCP Terraform is still suspended while they do security hardening ahead of restoring service, and their investigation is ongoing.
 
-There's a lot we don't know yet. HashiCorp has not said how the attacker got in, what they were able to access, or whether the CI incident and the Terraform Cloud access are connected. They've said they'll notify any customer whose data is impacted. They've also said that self-managed and on-premises products are not impacted, and that includes self-hosted Terraform.
+There's a lot we don't know yet. HashiCorp has not said how the attacker got in, what they were able to access, or whether the CI incident and the Terraform Cloud access are connected. On December 11th, they said a small subset of customers have been impacted and that they've notified those customers directly. They've also said that self-managed and on-premises products are not impacted, and that includes self-hosted Terraform.
 
 Aikido has been covering this as well, first on [the CI compromise with HashiCorp's release keys being stolen](https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk) and then on [HashiCorp suspending HCP Terraform after finding unauthorized access](https://www.aikido.dev/blog/hcp-terraform-unauthorized-access).
 
 ## What this could mean if you're on Terraform Cloud
 
-To be clear, HashiCorp hasn't confirmed that any customer data was accessed. Until they say otherwise, I would plan for the worst case, and I see the worst case as having three levels.
+On December 11th, HashiCorp said a small subset of customers have been impacted and that they've notified those customers directly. They haven't said what was accessed. Until they say otherwise, I would plan for the worst case, and I see the worst case as having three levels.
 
 ![Terraform Cloud holds three things for each customer: workspace variables, cloud credentials and roles, and state files. Those credentials give plan and apply access, often admin-level, to every cloud account.](/img/updates/terraform-cloud-security-incident/what-tfc-holds.svg)
 
