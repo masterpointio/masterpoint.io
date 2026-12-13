@@ -4,7 +4,7 @@ draft: false
 title: "Head of Engineering"
 slug: head-of-engineering-winter-2027
 date: 2026-11-23
-description: "We're hiring a Head of Engineering in Colorado's Front Range to lead our engineering team, own technical relationships with our clients, and stay hands-on in Infrastructure as Code. A player-coach seat on our leadership team, $190K – $210K base."
+description: "We're hiring a Head of Engineering in Colorado's Front Range to lead our engineering team, own technical relationships with our clients, and build the way our engineers work. A hands-on operator seat on our leadership team, $190K – $210K base."
 
 # Role facts (rendered in the strip under the title + used for JobPosting schema)
 status: open # open | closed — closed roles drop to the "Past openings" list
@@ -35,7 +35,7 @@ We're an Infrastructure as Code consultancy, and we're hiring a **Head of Engine
 
 This role is **part of Masterpoint's leadership team**. You'll work with the founder and Head of Delivery to set the direction and goals of the business and support execution.
 
-This is a **player-coach role**. About half your time is management and client leadership. The other half you spend as a hands-on engineer or tech lead on client work, because that is how you learn how Masterpoint implements and how you keep the team's respect.
+This is an **operator role for someone who still builds**. Most of your time goes to running engineering: the people, the client relationships, and the standards and tooling the whole team works from. You may also carry some client work as an engineer or tech lead, because that is how you learn how Masterpoint implements and how you keep the team's respect.
 
 **This role is based in the Colorado Front Range.** We want the leadership team to spend real time together in person, so we're hiring this role in the Denver Metro. We aim to start a flexible hybrid schedule in 2027.
 
@@ -58,16 +58,19 @@ We're a team of 11 spread across North America and Ukraine. We value openness, w
 - Scope and estimate the technical side of proposals with our Head of Delivery and the founder, and gut-check scope with the team before it goes to a client.
 - Spot expansion opportunities inside existing accounts and bring them to the founder.
 
-### Stay hands-on (about 50%)
+### Build how we work (primary)
 
-- Spend roughly half your time as a **billable engineer or tech lead** on one or two client projects.
-- Same stack as the team: Terraform and OpenTofu, Cloud Engineering, GitHub Actions and Spacelift, and AI-assisted workflows.
-- As the team grows this share shrinks. Expect it to stay meaningful through your first year.
-
-### Shape how we build (ongoing)
-
-- Steer our internal **AI IaC Harness**: the shared context, skills, and standards our engineers use with Claude Code and similar tools across very different client environments.
+- Own our internal **AI IaC Harness**: the shared context, skills, and standards our engineers use with Claude Code and similar tools across very different client environments. Today each engineer improves it on their own. You turn that into one standard the whole team uses.
+- Take internal engineering projects from a rough spec to done and adopted. The founder sets the direction. You build it or lead the build, train the team on it, and make it the way we work.
+- Make onboarding fast. A new engineer, or a new client environment, should be productive in our way of working in weeks, not months.
 - Pick what works, make it the team standard, and write it down. A new tool earns its place by beating the current standard and not by just being new.
+
+### Stay hands-on
+
+- Carry client work as an engineer or tech lead on one project at a time. Plan on at least 20% of your time in your first year.
+- Step in when a client project needs senior help fast: an incident, a hard deadline, or a gap on the team.
+- Same stack as the team: Terraform and OpenTofu, Cloud Engineering, GitHub Actions and Spacelift, and AI-assisted workflows.
+- Hands-on also covers the internal work above. You build skills, standards, and tooling yourself. You do not only direct them.
 
 ## What You Bring
 
@@ -78,13 +81,14 @@ We're a team of 11 spread across North America and Ukraine. We value openness, w
 - **Client-facing experience** in consulting, professional services, or a similar stakeholder-heavy role.
 - 7+ years in the software industry with **real hands-on depth in IaC** (Terraform or OpenTofu) and at least one major cloud. All clouds are in top demand for us. You still ship code.
 - **Current on AI-assisted engineering.** You use Claude Code, Cursor, or similar every day, and you have a point of view on how a team should adopt it well.
+- **You have changed how a team works.** You have taken a standard, a tool, or a process from an idea to something a whole engineering team used every day, and you can show what changed because of it.
 - Excellent written communication. Most of our client and team communication happens in writing.
 - High ownership and agency. You spot the problem early and drive it to a resolution without being asked. You close loops: meetings end with an owner and a date, and you do what you said you would do.
 - Experience with SOWs, estimation, and scope management in a services business.
 
 ### Nice-to-Haves
 
-- You have run engineering at a boutique consultancy or agency of 5 to 20 people.
+- You have run engineering at a boutique consultancy or agency of 5 to 20 people, or you have owned one.
 - Player-coach experience: you have managed a team while carrying a billable or delivery load yourself.
 - IaC orchestration (Spacelift, Atlantis, Terraform Cloud, Scalr), policy as code (OPA and Rego), or container orchestration (Kubernetes, ECS).
 - You have coached senior engineers into staff-level roles.
@@ -99,7 +103,8 @@ Some examples of how you'll be measured:
 - Performance problems get named and acted on within weeks with a written expectation and a date.
 - Client engineering leaders name you, not the founder, as their technical point of contact.
 - Scope misses shrink. Proposals get a technical gut-check before they go out, and estimates hold.
-- You stay at about 50% billable through year one.
+- The team works from one shared standard for AI-assisted IaC work, and every engineer uses it and adds to it.
+- A new engineer ships client work in our way of working within their first weeks.
 - Engineers stay, grow, and say the team is better run than it was.
 
 ## Why Masterpoint?
@@ -144,6 +149,7 @@ For this role, please provide answers to the following questions in the "Questio
 2. Tell us about a client or customer relationship where you were the technical lead, and about a time it went sideways.
 3. What's your hands-on experience with Terraform or OpenTofu and the major clouds, and how do you use AI tools in your engineering work today?
 4. Tell us about a time you disagreed with a senior leader, such as your CEO, founder, or the person you reported to, on a technical decision. How did you make your case, and what happened?
+5. Tell us about a standard, a tool, or a way of working that you took from an idea to something your whole team used. How did you get people to adopt it, and how did you know it worked?
 
 Please be detailed in your responses regarding experience. That helps us understand if you've got our required skillset.
 
