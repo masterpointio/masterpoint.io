@@ -123,6 +123,7 @@ callout: <p>👋 <b>If you're ready to take your infrastructure to the next leve
 - `{{< process >}}` - Process steps
 - `{{< supports >}}` - Support/technology logos
 - `{{< client-logos >}}` - Client logo displays
+- `{{< open-roles >}}` - Open roles from `/careers/` as a linked list (used on `/referrals/`; see [`docs/careers.md`](docs/careers.md))
 - `{{< loop-video src="..." poster="..." width="..." height="..." alt="..." >}}` - Silent looping demo clip, lazy-loaded and played only in view (see [`docs/videos.md`](docs/videos.md))
 
 ## Code Quality & Linting

@@ -394,6 +394,16 @@ $hire-pine-deep: #07262a;
       justify-content: center;
       gap: 0.8rem;
     }
+    &__refer {
+      margin: 1.6rem 0 0;
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.7);
+
+      a {
+        color: $hire-mint;
+        font-weight: 700;
+      }
+    }
   }
 
   @media (max-width: 767px) {

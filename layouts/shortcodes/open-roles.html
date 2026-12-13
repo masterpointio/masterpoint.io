@@ -1,0 +1,31 @@
+{{- /* Open roles from /careers/, in the same order as the careers index.
+Styled by assets/css/referrals.scss. */ -}}
+{{- $roles := slice -}}
+{{- with site.GetPage "/careers" -}}
+  {{- $roles = where .Pages "Params.status" "ne" "closed" -}}
+{{- end -}}
+{{- if $roles -}}
+<ul class="open-roles">
+  {{- range $roles }}
+  <li>
+    <a class="open-roles__role" href="{{ .RelPermalink }}">
+      <span class="open-roles__body">
+        <span class="open-roles__title">{{ .Title }}</span>
+        <span class="open-roles__meta">
+          {{- with .Params.location }}<span>{{ . }}</span>{{ end -}}
+          {{- with .Params.employment_type }}<span>{{ . }}</span>{{ end -}}
+          {{- with .Params.salary }}<span>{{ . }}</span>{{ end -}}
+        </span>
+      </span>
+      <span class="open-roles__cta">View role <span aria-hidden="true">&rarr;</span></span>
+    </a>
+  </li>
+  {{- end }}
+</ul>
+{{- else -}}
+<p class="open-roles-empty">
+  Nothing is posted right now, but we're always happy to meet great
+  Infrastructure as Code engineers. Have them say hello at
+  <a href="mailto:hello@masterpoint.io">hello@masterpoint.io</a>.
+</p>
+{{- end -}}

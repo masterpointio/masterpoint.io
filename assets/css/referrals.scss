@@ -1,0 +1,158 @@
+// Referrals page (/referrals/, body id #referralsPage) and the `open-roles`
+// shortcode. Imported at the end of custom.scss. The page uses the default
+// single layout, so everything here sits inside the white .singleContent card.
+
+#referralsPage .singleContent {
+  // Sections sit far apart so the 2 tracks read as separate programs.
+  h2 {
+    margin-top: 3rem;
+    padding-top: 2.25rem;
+    font-size: 1.9rem;
+    border-top: 1px solid rgba(14, 56, 58, 0.14);
+  }
+  h3 {
+    margin-top: 2rem;
+  }
+
+  .referral-paths {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0 0.5rem;
+  }
+
+  .referral-path {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 1.4rem 1.4rem 1.25rem;
+    border: 1px solid rgba(14, 56, 58, 0.18);
+    border-radius: 12px;
+    background: #f5faf9;
+    color: #333;
+    text-decoration: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      border-color: $highlight;
+      box-shadow: 0 12px 28px -18px rgba(14, 56, 58, 0.55);
+      transform: translateY(-2px);
+    }
+
+    &__eyebrow {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: $rhythm;
+    }
+    &__title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: $pine;
+    }
+    &__text {
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    &__cta {
+      margin-top: auto;
+      padding-top: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: $highlight;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .referral-paths {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+.singleContent {
+  .open-roles {
+    list-style: none;
+    margin: 1.25rem 0 1.5rem;
+    padding: 0;
+
+    li + li {
+      margin-top: 0.75rem;
+    }
+
+    &__role {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border: 1px solid rgba(14, 56, 58, 0.18);
+      border-radius: 12px;
+      color: #333;
+      text-decoration: none;
+      transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease;
+
+      &:hover,
+      &:focus-visible {
+        border-color: $highlight;
+        background: #f5faf9;
+      }
+    }
+    &__body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      min-width: 0;
+    }
+    &__title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: $pine;
+    }
+    &__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+
+      span {
+        padding: 0.15rem 0.6rem;
+        border-radius: 999px;
+        background: rgba(14, 56, 58, 0.07);
+        font-size: 0.78rem;
+        font-weight: 600;
+        line-height: 1.5;
+        color: $light-grey;
+      }
+    }
+    &__cta {
+      flex: none;
+      font-size: 0.85rem;
+      font-weight: 800;
+      white-space: nowrap;
+      color: $highlight;
+    }
+
+    @media (max-width: 575px) {
+      &__role {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  }
+
+  .open-roles-empty {
+    margin: 1.25rem 0 1.5rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px dashed rgba(14, 56, 58, 0.3);
+    border-radius: 12px;
+  }
+}
