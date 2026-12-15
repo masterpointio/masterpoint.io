@@ -5,6 +5,7 @@ title: "The Terraform Cloud Security Incident: What to Do Today and How to Prote
 author: Matt Gowie
 slug: terraform-cloud-security-incident
 date: 2026-12-09
+date_modified: 2026-12-14
 description: "HashiCorp suspended HCP Terraform after unauthorized access. What Terraform Cloud users should do today, and how to protect state, secrets, and access long term."
 tags: ["terraform", "opentofu", "security", "infrastructure-as-code"]
 image: /img/updates/terraform-cloud-security-incident/banner.png
@@ -15,9 +16,9 @@ og_img: /img/updates/terraform-cloud-security-incident/og-1200x630.png
 hide_hero: true # keep `image` for search metadata, but not as a banner on the post
 ---
 
-_Last updated December 9th, 2026. I'll update this post as HashiCorp shares more._
+_Last updated December 14th, 2026. I'll update this post as HashiCorp shares more._
 
-**On December 9th, HashiCorp reported unauthorized access within HCP Terraform (formerly Terraform Cloud) and suspended the service to contain it. If you're a Terraform Cloud customer, you can't run a plan or an apply right now, and I think you have some urgent work to do today.**
+**On December 9th, HashiCorp reported unauthorized access within HCP Terraform (formerly Terraform Cloud) and suspended the service to contain it. If you're a Terraform Cloud customer, you can't run a plan or an apply right now (HashiCorp expects service back by 8pm Eastern/5pm Pacific on December 14th), and I think you have some urgent work to do today.**
 
 I want to say up front that this post is not intended as me picking on HashiCorp. I've done that in the past, but I wouldn't do that today. Security incidents have affected a long list of SaaS and cloud providers recently, and I wrote about that trend [last month](https://masterpoint.io/blog/infrastructure-security-choosing-providers-ai/). This isn't an isolated incident and it won't be the last one. I honestly wish the HashiCorp team the best of luck as they work to remediate this, and I truly hope their customers are safeguarded from the potential impacts I describe below.
 
@@ -36,14 +37,16 @@ Here's the tl;dr version. All of it comes from [HashiCorp's security bulletin](h
 - **December 7th:** HashiCorp published the bulletin (HCSEC-2026-64) and restricted new software releases.
 - **December 8th:** HashiCorp said they had not found evidence that published releases were compromised, and that the investigation into their release signing key did not find evidence that the key was compromised or exfiltrated. They recommended pinning dependencies with lock files and holding off on automated upgrades of Terraform, providers, and other HashiCorp software.
 - **December 9th:** HashiCorp reported unauthorized access within the HCP Terraform environment and suspended the service to contain it. Their status page shows a full outage with no ETA.
+- **December 11th:** HashiCorp said a small subset of customers have been impacted and that they've notified those customers directly. HCP Terraform is still suspended while they do security hardening ahead of restoring service, and their investigation is ongoing.
+- **December 14th:** HashiCorp said they're preparing to restore HCP Terraform and expect it back by 8pm Eastern/5pm Pacific that day. When it returns, each customer will have to re-enable operations for their own tenant, so you decide when runs resume.
 
-There's a lot we don't know yet. HashiCorp has not said how the attacker got in, what they were able to access, or whether the CI incident and the Terraform Cloud access are connected. They've said they'll notify any customer whose data is impacted. They've also said that self-managed and on-premises products are not impacted, and that includes self-hosted Terraform.
+There's a lot we don't know yet. HashiCorp has not said how the attacker got in, what they were able to access, or whether the CI incident and the Terraform Cloud access are connected. On December 11th, they said a small subset of customers have been impacted and that they've notified those customers directly. They've also said that self-managed and on-premises products are not impacted, and that includes self-hosted Terraform.
 
 Aikido has been covering this as well, first on [the CI compromise with HashiCorp's release keys being stolen](https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk) and then on [HashiCorp suspending HCP Terraform after finding unauthorized access](https://www.aikido.dev/blog/hcp-terraform-unauthorized-access).
 
 ## What this could mean if you're on Terraform Cloud
 
-To be clear, HashiCorp hasn't confirmed that any customer data was accessed. Until they say otherwise, I would plan for the worst case, and I see the worst case as having three levels.
+On December 11th, HashiCorp said a small subset of customers have been impacted and that they've notified those customers directly. They haven't said what was accessed. Until they say otherwise, I would plan for the worst case, and I see the worst case as having three levels.
 
 ![Terraform Cloud holds three things for each customer: workspace variables, cloud credentials and roles, and state files. Those credentials give plan and apply access, often admin-level, to every cloud account.](/img/updates/terraform-cloud-security-incident/what-tfc-holds.svg)
 
@@ -85,6 +88,8 @@ If your state is ever potentially breached, search your state files for any secr
 
 Even if nothing was accessed, Terraform Cloud customers can't plan, can't apply, and can't read their own state right now. A CTO I know told me this morning that their private registry is down as well. If Terraform Cloud is the only way that you can change your cloud, then you can't change your cloud today.
 
+On December 14th, HashiCorp said they expect service back by 8pm Eastern/5pm Pacific that day. When it comes back, operations stay off for your tenant until you re-enable them.
+
 ## What to do right now if you're on Terraform Cloud
 
 This is my team's advice and not HashiCorp's. They have not told customers to rotate anything so far. We're working from an assume-breach position here because I'd much rather rotate a secret that was never taken than find out later that it was.
@@ -99,6 +104,7 @@ My suggestions for what to do today:
 4. **If you store state in TFC, rotate the secrets that live in state.** Database passwords, API keys, generated private keys, tokens. Assume that your state is readable.
 5. **Follow HashiCorp's own guidance on dependencies.** Make sure [`.terraform.lock.hcl` is committed](https://masterpoint.io/blog/ultimate-terraform-versioning-guide/#using-terraform-lock-files) in every root module and hold provider and tool upgrades for now. Don't run `init -upgrade` without thinking about what it will pull in.
 6. **Decide how you'd make an urgent change while Terraform Cloud is down.** If the answer is "we can't", then be sure to keep reading.
+7. **Don't rush to re-enable runs when the service returns.** HashiCorp says each customer will have to re-enable operations for their own tenant, so you control when runs start again. I'd finish your audit log review and secret rotation first.
 
 ## How to protect yourself long term
 
