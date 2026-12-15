@@ -44,6 +44,12 @@ Other touch points:
   the blog uses.
 - `layouts/partials/head.html`: `JobPosting` JSON-LD emitted for pages in the
   `careers` section (`.IsPage` only, not the index).
+- `content/referrals.md` (`/referrals/`): the **Refer a Candidate** half of the
+  referral page lists the open roles with the `open-roles` shortcode
+  (`layouts/shortcodes/open-roles.html`, styled in `assets/css/referrals.scss`).
+  It reads the same pages in the same order as the careers index, so opening
+  or closing a role updates that page with no edit. With nothing open it shows
+  a "say hello" note instead.
 
 ## List page (`/careers/`)
 
@@ -61,6 +67,8 @@ Other touch points:
 - **Past Openings**: compact list of `status: closed` posts (title + month
   posted). Only renders when at least one closed post exists.
 - **Get to know us**: three outline buttons to Who We Are, Now, and Blog.
+  Under them, a one-line "know someone who is?" link to
+  `/referrals/#refer-a-candidate`.
 - Deliberately **no** `schedule-assessment` sales CTA on careers pages; the
   audience is candidates, not buyers. Footer still renders.
 
@@ -210,6 +218,21 @@ history of past roles. Optionally remove the role from the Notion form's
 `status: closed` still works (the post moves to **Past Openings**, the hero
 swaps to "ROLE CLOSED" and the apply section disappears), but it's no longer
 the default.
+
+## Candidate referrals
+
+`/referrals/` covers both client referrals and candidate referrals. The
+candidate half tells the referrer to send the role link and have the candidate
+fill in the form's referral question ("If someone referred you to this
+posting, include their name below…", the **Referrer** property in the Notion
+database). That field is how we know who gets the bonus.
+
+The hiring referral bonus is a **flat $5,000**, paid to the referrer for any
+referred candidate we hire (Matt's call, 2026-12-10). It is separate from the
+client bonus (10% of first-year profits, capped at $5,000). The amount appears
+in 4 places, so change them together: the description, the "Refer a candidate"
+card and **How the Hiring Bonus Works** in `content/referrals.md`, and the
+"Refer them to us" line in `layouts/careers/list.html`.
 
 ## Decisions & gotchas
 
