@@ -5,7 +5,7 @@ title: "Why Use Cloud Object Storage for Terraform's Remote Backend & State"
 author: Yangci Ou
 slug: why-use-cloud-object-storage-terraform-remote-backend
 date: 2025-02-06
-date_modified: 2026-10-23 # Be sure to use this if you've updated the post as this helps with SEO and index freshness
+date_modified: 2026-12-22 # Be sure to use this if you've updated the post as this helps with SEO and index freshness
 description: Discover why cloud object storage services are the gold standard for Terraform or OpenTofu’s remote state and backend, including the benefits and an example using AWS S3 with native state locking.
 image: /img/updates/cloud-object-storage-terraform-remote-backend/cloud-object-storage-terraform-opentofu-remote-state.png
 callout: <p>👋 <b>If you're ready to take your infrastructure to the next level, we're here to help. We love to work together with engineering teams to help them build well-documented, scalable, automated IaC that make their jobs easier. <a href='/contact/'>Get in touch!</a></p>
@@ -17,6 +17,7 @@ callout: <p>👋 <b>If you're ready to take your infrastructure to the next leve
 - [What is Remote State and a Remote Backend?](#what-is-remote-state-and-a-remote-backend)
 - [Why Use Remote State and a Remote Backend?](#why-use-remote-state-and-a-remote-backend)
 - [Why Cloud Based Object Storage Shines as a Remote Backend](#why-cloud-based-object-storage-shines-as-a-remote-backend)
+- [Full Control of Security](#full-control-of-security)
 - [How do I create a Remote State Backend?](#how-do-i-create-a-remote-state-backend)
 - [Conclusion](#conclusion)
 
@@ -54,7 +55,15 @@ Cloud service object storage such as Amazon Web Service’s (AWS) S3 is a partic
 3. **Portability**: As mentioned above, organizations are unlikely to switch cloud providers, but in the case that it does happen, the transition is smooth. Object storage APIs are standard, making provider switches a walk in the park. It’s as easy as changing a few lines in your backend configuration to point to the new storage (of course, you’d also have to actually migrate the state files to the new provider as well, [which is handled during reinitialization](https://developer.hashicorp.com/terraform/language/backend#change-configuration)).
 4. **Familiarity with Cloud Services**: If you’re dealing with IaC, you are likely already working with cloud services such as AWS and Google Cloud (GCP). Using object storage for your remote state means that you can leverage your existing cloud infrastructure functionality, such as [versioning](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html), [encryption](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html), and your cloud’s [IAM permission system for RBAC](https://docs.aws.amazon.com/prescriptive-guidance/latest/saas-multitenant-api-access-authorization/access-control-types.html#rbac).
 
+<!-- TODO: once the client-side state encryption post is live, link "OpenTofu’s client-side state encryption" in the bullet under "Full Control of Security" to that post. -->
+
 By leveraging cloud object storage for your remote backend, you get enterprise-grade reliability and security that far surpasses the limitation of a local state backend.
+
+## Full Control of Security
+
+This part is so important that I'm making this a dedicated section: one of the biggest benefits of self-hosting your Terraform/Opentofu state backend is the full control over defining how the state files are secured, who can access it, and how that access is monitored. When you store state on a third-party platform such as HCP Terraform (formerly Terraform Cloud), you’re relying on that vendor to secure the underlying storage and keep it available. [Several SaaS platforms reported security incidents involving customer secrets](/blog/infrastructure-security-choosing-providers-ai/) in the fall of 2026, and that December, [HashiCorp suspended HCP Terraform for more than five days after identifying unauthorized access](/blog/terraform-cloud-security-incident/), leaving customers unable to access their own state or operate their infrastructure with Terraform. When your state lives in your own cloud account, you can revoke a compromised vendor’s access without losing your own. Your security team can configure the policies and encryptions that meet your organization’s standards, such as requiring MFA / security team approval for human access, restricting access to a specific VPC or IP range, disaster recovery, versioning & retention, or alerts and monitoring for suspicious access by integrating it with a threat detection service such as [GuardDuty S3 Protection](https://docs.aws.amazon.com/guardduty/latest/ug/s3-protection.html), just to name a few.
+
+- And remember, even a state file that contains no secrets is highly sensitive. A leaked state file can give an attacker a detailed map of your infrastructure, including your network architecture, security group rules, and IAM policies. They can analyze all of that offline without making a single API call to your cloud provider. That’s also why we recommend OpenTofu’s client-side state encryption as an additional layer of protection.
 
 ## How do I create a Remote State Backend?
 
