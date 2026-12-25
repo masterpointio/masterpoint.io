@@ -92,7 +92,7 @@ Running with [`-refresh=false`](https://developer.hashicorp.com/terraform/cli/co
 
 ### Why Not Split the Monolithic Root Module?
 
-You should! If you're running a [terralith](https://masterpoint.io/blog/terralith-monolithic-terraform-architecture/), we recommend breaking it up. Smaller root modules read fewer resources per plan, which makes this the best long-term fix for throttling. They also shrink the blast radius of each change and let teams work without blocking each other on a single state file.
+You should! If you're running a [terralith](https://masterpoint.io/blog/terralith-monolithic-terraform-architecture/), we recommend breaking it up. Smaller root modules read fewer resources per plan, which makes this the best long-term fix for throttling. They also keep changes isolated. Each service's resources live and change together, so a change to service A won't unexpectedly affect service B, and teams don't block each other on a single state file.
 
 It's a refactor that takes time, though, and it doesn't raise the limit. Several small root modules running at once still share the same account-level cap. Adaptive mode helps while you do that work, and for the services that stay throttled afterwards.
 
