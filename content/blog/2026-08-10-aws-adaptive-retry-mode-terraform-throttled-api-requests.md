@@ -2,28 +2,67 @@
 visible: true
 draft: false
 title: "Using AWS Adaptive Retry Mode with Terraform for Throttled API Requests"
+metaTitle: "Terraform AWS API Throttling: Fix Rate Exceeded Errors"
 author: Yangci Ou
 slug: aws-adaptive-retry-mode-terraform-throttled-api-requests
 date: 2026-08-10
-date_modified: 2026-08-18
-description: "Terraform's AWS provider retries throttled requests with backoff, but each request backs off blind to the others. Adaptive retry mode adds a client-wide rate limiter that paces requests once throttling is detected to avoid being rate limited."
+date_modified: 2026-12-24
+description: "Terraform failing with Rate exceeded or ThrottlingException? Learn how to confirm AWS API throttling and fix it with adaptive retry mode."
 image: /img/updates/aws-adaptive-retry-mode-terraform/aws-adaptive-retry-mode.png
 callout: "<p>👋 <b>Running into IaC performance issues at your organization?</b> <a href='/contact'>Get in touch</a>, we're the experts at helping organizations ship infrastructure fast and we'd love to chat!"
 ---
 
 <h2>Table of Contents</h2>
 
-- [Intro](#intro)
+- [Why Terraform Hits AWS API Rate Limits](#why-terraform-hits-aws-api-rate-limits)
+- [How to Confirm AWS Is Throttling Terraform](#how-to-confirm-aws-is-throttling-terraform)
+- [Ways to Fix Terraform Rate Exceeded Errors](#ways-to-fix-terraform-rate-exceeded-errors)
 - [Standard Mode, Where Every Request Backs Off Naively](#standard-mode-where-every-request-backs-off-naively)
 - [Adaptive Mode, so the Client Paces Itself When Throttling is Detected](#adaptive-mode-so-the-client-paces-itself-when-throttling-is-detected)
   - [Why Not Just Raise Max Retries?](#why-not-just-raise-max-retries)
   - [Why Not Just Lower Parallelism?](#why-not-just-lower-parallelism)
+  - [Why Not Just Skip the Refresh?](#why-not-just-skip-the-refresh)
+  - [Why Not Just Split the Root Module?](#why-not-just-split-the-root-module)
 - [Enable It in the TF Provider Block, Not the Environment](#enable-it-in-the-tf-provider-block-not-the-environment)
 - [Don't Apply It Everywhere](#dont-apply-it-everywhere)
 
-## Intro
+## Why Terraform Hits AWS API Rate Limits
+
+If your Terraform or OpenTofu run is crawling, or failing with `Rate exceeded` or `ThrottlingException`, you're hitting AWS API rate limits. The error usually ends in one of these:
+
+```text {copy=true collapse=true}
+api error Throttling: Rate exceeded
+api error ThrottlingException: Rate exceeded
+```
+
+AWS caps how quickly you can call its APIs, and Terraform calls them a lot. A normal plan reads every resource in your state back from AWS, so a large root module can hit those caps even when nothing in your code changed.
 
 By default, Terraform's AWS provider retries each throttled request with jittered exponential backoff, which spreads the retries out but never slows down how fast new requests go out. With Terraform's parallelism, the client as a whole keeps slamming AWS' API, so the operation drags on and can burn through `max_retries`, erroring out or timing out entirely. Adaptive retry mode adds a client-wide rate limiter that paces requests once it detects throttling. We'll dig into this functionality below.
+
+## How to Confirm AWS Is Throttling Terraform
+
+Throttling is easy to miss because the provider retries quietly, so all you may see is a slow plan. Turn on [debug logging](https://developer.hashicorp.com/terraform/internals/debugging) and search for it:
+
+```bash {copy=true collapse=true}
+TF_LOG=DEBUG TF_LOG_PATH=tf-debug.log terraform plan
+grep -iE "throttl|rate exceeded|RequestLimitExceeded" tf-debug.log
+```
+
+If you get matches, the surrounding log lines show which AWS service and operation is being throttled. Debug logs can contain sensitive values, so don't commit or share the file.
+
+To see how much time throttling is costing you, [trace the run with OpenTelemetry](/blog/debugging-slow-terraform-opentofu-runs-opentelemetry-traces/).
+
+## Ways to Fix Terraform Rate Exceeded Errors
+
+| Fix                                                                            | Use it when                                                      | Trade-off                                         |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------- |
+| [Adaptive retry mode](#enable-it-in-the-tf-provider-block-not-the-environment) | One or two AWS services keep throttling you                      | Can slow other requests made by the same provider |
+| [Lower `-parallelism`](#why-not-just-lower-parallelism)                        | You need a run to get through right now                          | Slows every resource, not just the throttled ones |
+| [`-refresh=false`](#why-not-just-skip-the-refresh)                             | It's urgent and you're sure nothing changed outside of Terraform | The plan can miss drift and be wrong              |
+| Request a higher limit from AWS                                                | The limit can be raised                                          | AWS can say no, or not raise it enough            |
+| [Split the root module](#why-not-just-split-the-root-module)                   | One state file holds hundreds or thousands of resources          | It's a refactor, not a quick fix                  |
+
+Adaptive retry mode is usually the best place to start, since it's a one-line change that targets the throttling itself. The rest of this article covers how it works, how to scope it, and when not to use it.
 
 ## Standard Mode, Where Every Request Backs Off Naively
 
@@ -31,7 +70,7 @@ By default, the [Terraform AWS provider](https://registry.terraform.io/providers
 
 The default _standard_ retry mode backs off **per request**: each throttled call waits with a jitter, with no awareness of what any other in-flight request is doing. Terraform runs a default `-parallelism` of 10 resource operations at once, and each operation is rarely a single API call (the create or update, the read-back to refresh state, a polling waiter checking for completion). While one request sleeps through its backoff, nine others are firing fresh calls, and expired backoffs re-collide with new traffic. In an enterprise setting, with multiple operations running at once from multiple systems, this compounds!
 
-Here's what that looks like in practice. In this OpenTelemetry trace of a plan in standard mode, most resources refresh in under a second or a few seconds. But a single `aws_route53_record` read, stuck retrying against Route 53's five-requests-per-second account limit, took nearly 3 minutes, which was more than 60% of the whole plan's execution time.
+Here's what that looks like in practice. In this OpenTelemetry trace of a plan in standard mode, most resources refresh in under a second or a few seconds. But a single `aws_route53_record` read, stuck retrying against Route 53's account-wide API rate limit (five requests per second at the time; [AWS has since raised it](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/throttling-api-requests.html#request-rate-token-bucket-sizes-and-refill-rates)), took nearly 3 minutes, which was more than 60% of the whole plan's execution time.
 
 ![OpenTelemetry trace of a TF plan in standard retry mode: one throttled aws_route53_record read takes 2m 55s, 62.7% of the total execution time, while neighboring resources finish in seconds](/img/updates/opentofu-exclude-flag-performance-bottlenecks/opentelemetry-traces-route53.png "With standard retries, a single Route 53 record read spent almost 3 minutes backing off and retrying against the rate limit.")
 
@@ -47,7 +86,7 @@ As the [AWS SDKs and Tools documentation on retry behavior](https://docs.aws.ama
 
 [AWS recommends adaptive mode](https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html) if "your client targets a single resource (for example, one DynamoDB table) and you expect frequent throttling responses. This is common in automated workflows, batch processors, or AI workloads that call a single API operation at high volume."
 
-A big Terraform operation against API rate-capped services fits that description well. Think a monolithic root module ([terralith](https://masterpoint.io/blog/terralith-monolithic-terraform-architecture/)) with hundreds of [IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html) roles and policies, thousands of [ALB listener rules](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html) where every rule is a resource whose refresh hammers the ELB Describe APIs, or [Route 53](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DNSLimitations.html#limits-api-requests-route-53), which caps you at five API requests per second _per account_. **You should always request a Service Quotas increase first, but for limits like these, sometimes it gets denied or doesn't buy you enough headroom.**
+A big Terraform operation against API rate-capped services fits that description well. Think a monolithic root module ([terralith](https://masterpoint.io/blog/terralith-monolithic-terraform-architecture/)) with hundreds of [IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html) roles and policies, thousands of [ALB listener rules](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html) where every rule is a resource whose refresh hammers the ELB Describe APIs, or [Route 53](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/throttling-api-requests.html#request-rate-token-bucket-sizes-and-refill-rates), which caps you at 10 sustained API requests per second _per account_, with bursts of up to 50. **You should always request a Service Quotas increase first, but for limits like these, sometimes it gets denied or doesn't buy you enough headroom.**
 
 ### Why Not Just Raise Max Retries?
 
@@ -56,6 +95,14 @@ It's tempting to just bump max retries ([`max_retries`](https://registry.terrafo
 ### Why Not Just Lower Parallelism?
 
 The other knob is [`-parallelism`](https://developer.hashicorp.com/terraform/cli/commands/apply#parallelism-n), dropped from the default of 10 to 2 or 3 so fewer requests are in flight. That does reduce throttling, but it's a blunt instrument since parallelism is **global** while throttling almost never is. It's usually one or two API surfaces hitting their limits while everything else in the root module is perfectly fine, so **turning parallelism down slows every resource in the run to accommodate a small slice of it**, on every run, whether throttling shows up that day or not. Adaptive mode only kicks in once throttling is actually observed, and with provider aliases (more on that below) you can scope it to just the resources prone to rate limits while everything else runs at full speed. If you need to establish that throttling is the bottleneck before changing retry behavior, [OpenTofu's `-exclude` flag can prove it](https://masterpoint.io/blog/using-opentofu-exclude-flag-isolate-performance-bottlenecks/).
+
+### Why Not Just Skip the Refresh?
+
+Running with [`-refresh=false`](https://developer.hashicorp.com/terraform/cli/commands/plan#refresh-false) stops Terraform from reading every resource back from AWS before it plans, which removes most of the API requests. It also means Terraform ignores anything that changed outside of it, so the plan can be incomplete or wrong. That can be acceptable to get an urgent change out, but **don't make it your pipeline's default**, or you'll stop detecting drift.
+
+### Why Not Just Split the Root Module?
+
+For a [terralith](https://masterpoint.io/blog/terralith-monolithic-terraform-architecture/), you should! Smaller root modules read fewer resources per plan, which makes this the best long-term fix. But it's a refactor that takes time, and it doesn't raise the limit: several small root modules running at once still share the same account-level cap. Adaptive mode helps while you do that work, and for the services that stay throttled afterwards.
 
 ## Enable It in the TF Provider Block, Not the Environment
 
