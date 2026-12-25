@@ -22,7 +22,7 @@ callout: "<p>👋 <b>Running into IaC performance issues at your organization?</
   - [Why Not Just Raise Max Retries?](#why-not-just-raise-max-retries)
   - [Why Not Just Lower Parallelism?](#why-not-just-lower-parallelism)
   - [Why Not Just Skip the Refresh?](#why-not-just-skip-the-refresh)
-  - [Why Not Split the Monolithic Root Module?](#why-not-split-the-monolithic-root-module)
+  - [Split the Monolithic Root Module for a Long-Term Fix](#split-the-monolithic-root-module-for-a-long-term-fix)
 - [Enable It in the TF Provider Block, Not the Environment](#enable-it-in-the-tf-provider-block-not-the-environment)
 - [Don't Apply It Everywhere](#dont-apply-it-everywhere)
 
@@ -44,13 +44,13 @@ To see how much time throttling is costing you, [trace the run with OpenTelemetr
 
 ## Ways to Fix Terraform Rate Exceeded Errors
 
-| Fix                                                                            | Use it when                                                      | Trade-off                                         |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------- |
-| [Adaptive retry mode](#enable-it-in-the-tf-provider-block-not-the-environment) | One or two AWS services keep throttling you                      | Can slow other requests made by the same provider |
-| [Lower `-parallelism`](#why-not-just-lower-parallelism)                        | You need a run to get through right now                          | Slows every resource, not just the throttled ones |
-| [`-refresh=false`](#why-not-just-skip-the-refresh)                             | It's urgent and you're sure nothing changed outside of Terraform | The plan can miss drift and be wrong              |
-| Request a higher limit from AWS                                                | The limit can be raised                                          | AWS can say no, or not raise it enough            |
-| [Split the monolithic root module](#why-not-split-the-monolithic-root-module)  | One state file holds hundreds or thousands of resources          | It's a refactor, not a quick fix                  |
+| Fix                                                                                       | Use it when                                                      | Trade-off                                         |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------- |
+| [Adaptive retry mode](#enable-it-in-the-tf-provider-block-not-the-environment)            | One or two AWS services keep throttling you                      | Can slow other requests made by the same provider |
+| [Lower `-parallelism`](#why-not-just-lower-parallelism)                                   | You need a run to get through right now                          | Slows every resource, not just the throttled ones |
+| [`-refresh=false`](#why-not-just-skip-the-refresh)                                        | It's urgent and you're sure nothing changed outside of Terraform | The plan can miss drift and be wrong              |
+| Request a higher limit from AWS                                                           | The limit can be raised                                          | AWS can say no, or not raise it enough            |
+| [Split the monolithic root module](#split-the-monolithic-root-module-for-a-long-term-fix) | One state file holds hundreds or thousands of resources          | It's a refactor, not a quick fix                  |
 
 Adaptive retry mode is usually the best place to start, since it's a one-line change that targets the throttling itself. The rest of this article covers how it works, how to scope it, and when not to use it.
 
@@ -90,9 +90,9 @@ The other knob is [`-parallelism`](https://developer.hashicorp.com/terraform/cli
 
 Running with [`-refresh=false`](https://developer.hashicorp.com/terraform/cli/commands/plan#refresh-false) stops Terraform from reading every resource back from AWS before it plans, which removes most of the API requests. It also means Terraform ignores anything that changed outside of it, so the plan can be incomplete or wrong. That can be acceptable to get an urgent change out, but **don't make it your pipeline's default**, or you'll stop detecting drift.
 
-### Why Not Split the Monolithic Root Module?
+### Split the Monolithic Root Module for a Long-Term Fix
 
-You should! If you're running a [terralith](https://masterpoint.io/blog/terralith-monolithic-terraform-architecture/), we recommend breaking it up. Smaller root modules read fewer resources per plan, which makes this the best long-term fix for throttling. They also keep changes isolated. Each service's resources live and change together, so a change to service A won't unexpectedly affect service B, and teams don't block each other on a single state file.
+If you're running a [terralith](https://masterpoint.io/blog/terralith-monolithic-terraform-architecture/), we recommend breaking it up. Smaller root modules read fewer resources per plan, which makes this the best long-term fix for throttling. They also keep changes isolated. Each service's resources live and change together, so a change to service A won't unexpectedly affect service B, and teams don't block each other on a single state file.
 
 It's a refactor that takes time, though. Adaptive mode helps while you do that work, and for the services that stay throttled afterwards.
 
