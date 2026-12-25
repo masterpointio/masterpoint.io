@@ -36,14 +36,9 @@ By default, Terraform's AWS provider retries each throttled request with jittere
 
 ## How to Confirm AWS Is Throttling Terraform
 
-Throttling is easy to miss because the provider retries quietly, so all you may see is a slow plan. Turn on [debug logging](https://developer.hashicorp.com/terraform/internals/debugging) and search for it:
+Throttling is easy to miss because the provider retries quietly, so all you may see is a slow plan. Turn on [debug logging](https://developer.hashicorp.com/terraform/internals/debugging) with `TF_LOG=DEBUG` and grep the output for keywords like `throttl`, `rate exceed`, or `RequestLimitExceeded`.
 
-```bash {copy=true collapse=true}
-TF_LOG=DEBUG TF_LOG_PATH=tf-debug.log terraform plan
-grep -iE "throttl|rate exceeded|RequestLimitExceeded" tf-debug.log
-```
-
-If you get matches, the surrounding log lines show which AWS service and operation is being throttled. Debug logs can contain sensitive values, so don't commit or share the file.
+If you get matches, the surrounding log lines show which AWS service and operation is being throttled. Debug logs can contain sensitive values, so don't commit or share them.
 
 To see how much time throttling is costing you, [trace the run with OpenTelemetry](/blog/debugging-slow-terraform-opentofu-runs-opentelemetry-traces/).
 
