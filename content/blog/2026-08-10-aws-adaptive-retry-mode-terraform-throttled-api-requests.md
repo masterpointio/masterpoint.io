@@ -28,12 +28,7 @@ callout: "<p>👋 <b>Running into IaC performance issues at your organization?</
 
 ## Why Terraform Hits AWS API Rate Limits
 
-If your Terraform or OpenTofu run is crawling, or failing with `Rate exceeded` or `ThrottlingException`, you're hitting AWS API rate limits. The error usually ends in one of these:
-
-```text {copy=true collapse=true}
-api error Throttling: Rate exceeded
-api error ThrottlingException: Rate exceeded
-```
+If your Terraform or OpenTofu run fails with `api error Throttling: Rate exceeded` or `ThrottlingException: Rate exceeded`, you're hitting AWS API rate limits. A plan that crawls for no obvious reason can be the same problem, with the provider retrying behind the scenes.
 
 AWS caps how quickly you can call its APIs, and Terraform calls them a lot. A normal plan reads every resource in your state back from AWS, so a large root module can hit those caps even when nothing in your code changed.
 
