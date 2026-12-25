@@ -50,7 +50,7 @@ To see how much time throttling is costing you, [trace the run with OpenTelemetr
 | [Lower `-parallelism`](#why-not-just-lower-parallelism)                        | You need a run to get through right now                          | Slows every resource, not just the throttled ones |
 | [`-refresh=false`](#why-not-just-skip-the-refresh)                             | It's urgent and you're sure nothing changed outside of Terraform | The plan can miss drift and be wrong              |
 | Request a higher limit from AWS                                                | The limit can be raised                                          | AWS can say no, or not raise it enough            |
-| [Split the root module](#why-not-just-split-the-root-module)                   | One state file holds hundreds or thousands of resources          | It's a refactor, not a quick fix                  |
+| [Split the monolithic root module](#why-not-just-split-the-root-module)        | One state file holds hundreds or thousands of resources          | It's a refactor, not a quick fix                  |
 
 Adaptive retry mode is usually the best place to start, since it's a one-line change that targets the throttling itself. The rest of this article covers how it works, how to scope it, and when not to use it.
 
