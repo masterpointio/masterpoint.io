@@ -5,7 +5,7 @@ title: "Using OpenTofu's Exclude Flag to Isolate Performance Bottlenecks"
 author: Yangci Ou
 slug: using-opentofu-exclude-flag-isolate-performance-bottlenecks
 date: 2026-06-22
-date_modified: 2026-08-18
+date_modified: 2026-12-24
 description: "Pair OpenTofu's exclude flag with OpenTelemetry tracing to isolate and prove Terraform performance bottlenecks. A real-world story of cutting plan times from 7 minutes to 2 by pinpointing AWS Route 53 API rate limiting."
 image: /img/updates/opentofu-exclude-flag-performance-bottlenecks/opentofu-exclude-flag.png
 callout: <p>👋 <b>If you're ready to take your infrastructure to the next level, we're here to help. We love to work together with engineering teams to help them build well-documented, scalable, automated IaC that make their jobs easier. <a href='/contact/'>Get in touch!</a></p>
@@ -14,7 +14,7 @@ callout: <p>👋 <b>If you're ready to take your infrastructure to the next leve
 <h2>Table of Contents</h2>
 
 - [Real-World Story: Cutting Plan Times From 7 Minutes to 2 Minutes](#real-world-story-cutting-plan-times-from-7-minutes-to-2-minutes)
-  - [The Suspect: AWS Route 53's Strict Hard Cap of 5 Requests per Second](#the-suspect-aws-route-53s-strict-hard-cap-of-5-requests-per-second)
+  - [The Suspect: AWS Route 53's Strict Account-Wide API Rate Limit](#the-suspect-aws-route-53s-strict-account-wide-api-rate-limit)
   - [Isolating the Suspect with `-exclude`](#isolating-the-suspect-with--exclude)
 - [The Line Between Debugging and Avoidance](#the-line-between-debugging-and-avoidance)
 
@@ -53,7 +53,7 @@ During the execution of `terraform plan/apply` or `tofu plan/apply`, TF refreshe
 
 One TF execution in isolation is fine, but an enterprise is never that quiet. At any given moment the same AWS API is being hit from every direction: multiple pull requests triggering TF for CI/CD, engineers clicking around the console (API requests under the hood), and even internal tooling. Because some AWS rate limits are account-level, those draw from the same bucket.
 
-### The Suspect: AWS Route 53's Strict Hard Cap of 5 Requests per Second
+### The Suspect: AWS Route 53's Strict Account-Wide API Rate Limit
 
 Looking at the OpenTelemetry traces, it showed that individual `aws_route53_record` reads (lookups that should take seconds) stretched across for minutes, for no visible reason. Setting `TF_LOG=DEBUG` mode showed the underlying reason: the request was rate limited and TF was retrying with backoff.
 
@@ -70,9 +70,11 @@ Looking at the OpenTelemetry traces, it showed that individual `aws_route53_reco
 </ErrorResponse>
 ```
 
-Route 53 has a [five API requests per second rate limit, per account](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DNSLimitations.html#limits-api-requests), according to the official AWS documentation. We even filed a ticket with AWS support and spoke to an AWS Technical Account Manager (TAM) to see if there was any way to get it raised; the answer a flat "no" because DNS is critical infrastructure and 5 requests / second is the hard limit. This matches with other [engineers' experiences](https://github.com/rancher/rancher/issues/3257) as well.
+At the time, Route 53 had a rate limit of five API requests per second, per account, according to the official AWS documentation. We even filed a ticket with AWS support and spoke to an AWS Technical Account Manager (TAM) to see if there was any way to get it raised; the answer was a flat "no" because DNS is critical infrastructure and 5 requests / second was the hard limit. This matches with other [engineers' experiences](https://github.com/rancher/rancher/issues/3257) as well.
 
-Buried in the 3,000 resources were 400 AWS Route 53 records, each as its own [TF resource](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route53_record), and the provider read each record as individual API requests. 400 records (AWS API requests) at 5 requests per second is 80 seconds. But as mentioned above, in an enterprise environment, there are many dependencies, so the bottleneck compounds well past the theoretical 80 seconds. Once you've confirmed throttling is the culprit, [AWS adaptive retry mode](https://masterpoint.io/blog/aws-adaptive-retry-mode-terraform-throttled-api-requests/) can pace requests instead of letting retries repeatedly collide with the same rate limit.
+> **Update (December 2026):** AWS has since raised this limit. Route 53 now allows [10 sustained API requests per second per account, with bursts of up to 50](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/throttling-api-requests.html#request-rate-token-bucket-sizes-and-refill-rates), and AWS says you can request an increase through AWS Support. The numbers below use the limit we hit at the time. At 10 requests per second, the same 400 records would still take about 40 seconds before any contention.
+
+Buried in the 3,000 resources were 400 AWS Route 53 records, each as its own [TF resource](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route53_record), and the provider read each record as individual API requests. 400 records (AWS API requests) at 5 requests per second was 80 seconds. But as mentioned above, in an enterprise environment, there are many dependencies, so the bottleneck compounds well past the theoretical 80 seconds. Once you've confirmed throttling is the culprit, [AWS adaptive retry mode](https://masterpoint.io/blog/aws-adaptive-retry-mode-terraform-throttled-api-requests/) can pace requests instead of letting retries repeatedly collide with the same rate limit.
 
 <div style="display:flex; align-items:center; justify-content:center; gap:1rem; flex-wrap:wrap; margin:2rem 0; padding:1.5rem; border-radius:10px; background:#f6faf7; border:1px solid #d6e6d8; text-align:center;">
   <span style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace; font-size:1.5rem; font-weight:800; color:#0e383a;">400 records</span>
