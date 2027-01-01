@@ -1,28 +1,28 @@
 version: 0.1
 cli:
-  version: 1.29.0
+  version: 1.31.0
 plugins:
   sources:
     - id: trunk
-      ref: v1.11.0
+      ref: v1.12.0
       uri: https://github.com/trunk-io/plugins
 lint:
   enabled:
-    - oxlint@1.96.0
+    - oxlint@1.100.0
     - pinact@5.0.2
-    - actionlint@1.7.12
-    - renovate@45.6.5
-    - checkov@3.4.12
-    - trufflehog@3.100.1
+    - actionlint@1.17.1
+    - renovate@45.61.0
+    - checkov@3.4.20
+    - trufflehog@3.101.0
     - git-diff-check
     - gitleaks@8.30.1
     - markdownlint@0.50.1
     - oxipng@10.2.1
-    - prettier@3.10.1
+    - prettier@3.10.3
     - svgo@4.1.0
     - taplo@0.10.0
     - yamllint@1.38.0
-    - zizmor@1.33.1
+    - zizmor@1.34.0
   definitions:
     - name: pinact
       commands:
@@ -56,7 +56,7 @@ lint:
 runtimes:
   enabled:
     - go@1.21.0
-    - node@22.16.0
+    - node@22.18.0
     - python@3.14.4
 actions:
   disabled:
@@ -68,4 +68,4 @@ actions:
     - trunk-upgrade-available
 tools:
   enabled:
-    - oxfmt@0.81.0
+    - oxfmt@0.85.0
